@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String     @id @default(uuid())
+  phone     String     @unique
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  wishlists Wishlist[]
+}
+
+model Product {
+  id             String    @id @default(uuid())
+  name           String
+  canonicalBrand String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  listings       Listing[]
+}
+
+model Listing {
+  id            String     @id @default(uuid())
+  productId     String?
+  product       Product?   @relation(fields: [productId], references: [id])
+  url           String     @unique
+  platform      String // 'amazon', 'flipkart'
+  currentPrice  Decimal?   @db.Decimal(10, 2)
+  isInStock     Boolean    @default(true)
+  lastScrapedAt DateTime?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  wishlists     Wishlist[]
+}
+
+model Wishlist {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  listingId   String
+  listing     Listing  @relation(fields: [listingId], references: [id])
+  targetPrice Decimal  @db.Decimal(10, 2)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, listingId])
+}
